@@ -17,8 +17,7 @@
 
 import { Button, Dropdown, message } from 'antd';
 import { EllipsisOutlined } from '@ant-design/icons';
-import { Link } from 'react-router-dom';
-import PropTypes from 'prop-types';
+import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 
 import { filingConfirmationAttachment as FILING_CONFIRMATION_ATTACHMENT } from '../../graphql/queries';
@@ -28,10 +27,10 @@ import { apolloClient } from '../../graphql';
 const baseColumns = [
   {
     title: 'Return',
-    dataIndex: 'taxFormCode',
-    key: 'taxFormCode',
+    dataIndex: 'formName',
+    key: 'formName',
     fixed: true,
-    render: (text, record) => record.taxFormCode,
+    render: (text, record) => record.formName,
   },
   {
     title: 'State',
@@ -119,6 +118,7 @@ const baseColumns = [
     title: 'Status',
     dataIndex: 'status',
     key: 'status',
+    fixed: 'right',
     sorter: (a, b) => (a && a.status ? a.status.localeCompare(b.status) : 1),
     render: (text, record) => <ReturnsStatus filingStatus={record.status} />,
   },
@@ -127,6 +127,12 @@ const baseColumns = [
 const FilingConfirmationCell = ({ record, companyId }) => {
   const [messageApi, contextHolder] = message.useMessage();
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleGoToReturnSettings = () => {
+    const filingReturnId = record.id;
+    navigate(`/returns/reconcile/return/${filingReturnId}`);
+  };
 
   const handleDownloadFilingConfirmation = async () => {
     try {
@@ -149,7 +155,7 @@ const FilingConfirmationCell = ({ record, companyId }) => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `FilingConfirmation_${record.taxFormCode}_${record.state || ''}.pdf`;
+        link.download = `FilingConfirmation_${record.formName}_${record.state || ''}.pdf`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -177,6 +183,7 @@ const FilingConfirmationCell = ({ record, companyId }) => {
             {
               key: '1',
               label: <span>Go to return settings</span>,
+              onClick: handleGoToReturnSettings,
             },
             {
               key: '2',
@@ -191,11 +198,6 @@ const FilingConfirmationCell = ({ record, companyId }) => {
       </Dropdown>
     </>
   );
-};
-
-FilingConfirmationCell.propTypes = {
-  record: PropTypes.object.isRequired,
-  companyId: PropTypes.string.isRequired,
 };
 
 export const columns = (companyId) => [

@@ -13,8 +13,8 @@ export const filingCalendars = gql`
             formRegion
             formCountry
             id
-            returnName
             stateRegistrationId
+            taxAuthorityName
             taxFormCode
           }
         }

@@ -18,7 +18,6 @@ import {
 } from '../../graphql/queries';
 import { updateRegionStatus as UPDATE_REGION_STATUS } from '../../graphql/mutations';
 import { DEFAULT_COUNTRY } from '../shared/Constants.js';
-import PropTypes from 'prop-types';
 
 const SelectStatesEdit = ({ companyId }) => {
   const navigate = useNavigate();
@@ -177,10 +176,6 @@ const SelectStatesEdit = ({ companyId }) => {
       </Space>
     </>
   );
-};
-
-SelectStatesEdit.propTypes = {
-  companyId: PropTypes.string.isRequired,
 };
 
 export default SelectStatesEdit;

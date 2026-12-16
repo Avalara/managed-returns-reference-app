@@ -287,9 +287,7 @@ const UploadTransactionFiles = () => {
     <Card title="Upload files">
       <Space direction="horizontal">
         <Select
-          dropdownStyle={{
-            width: 400,
-          }}
+          styles={{ popup: { root: { width: 400 } } }}
           style={{
             width: 400,
           }}

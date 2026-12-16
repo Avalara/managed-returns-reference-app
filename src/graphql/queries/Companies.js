@@ -71,15 +71,27 @@ export const companyFilingStatus = gql`
 `;
 
 export const companySuggestedReturns = gql`
-  query SuggestedReturns($companyId: Int!, $country: String!) {
+  query SuggestedReturns($companyId: Int!, $country: String) {
     companies(id: $companyId, input: { country: $country }) {
       value {
         suggestedTaxForms {
           suggestedReturns {
             taxFormCode
           }
+          country
           region
         }
+      }
+    }
+  }
+`;
+
+export const companyInformation = gql`
+  query Companies($companyId: Int!) {
+    companies(id: $companyId) {
+      value {
+        taxpayerIdNumber
+        name
       }
     }
   }

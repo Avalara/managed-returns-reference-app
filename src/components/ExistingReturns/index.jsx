@@ -13,7 +13,6 @@ import {
 } from 'antd';
 import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import PropTypes from 'prop-types';
 
 import BreadcrumbMenu from '../../components/BreadCrumbMenu';
 import { PageHeader } from '../shared';
@@ -275,11 +274,6 @@ const TabsSection = ({ activeTab, setActiveTab }) => (
   </Tabs>
 );
 
-TabsSection.propTypes = {
-  activeTab: PropTypes.string.isRequired,
-  setActiveTab: PropTypes.func.isRequired,
-};
-
 const FiltersSection = ({
   searchText,
   setSearchText,
@@ -427,22 +421,6 @@ const FiltersSection = ({
   </Card>
 );
 
-FiltersSection.propTypes = {
-  searchText: PropTypes.string.isRequired,
-  setSearchText: PropTypes.func.isRequired,
-  regionFilter: PropTypes.string.isRequired,
-  setRegionFilter: PropTypes.func.isRequired,
-  frequencyFilter: PropTypes.string.isRequired,
-  setFrequencyFilter: PropTypes.func.isRequired,
-  filingMethodFilter: PropTypes.string.isRequired,
-  setFilingMethodFilter: PropTypes.func.isRequired,
-  handleReset: PropTypes.func.isRequired,
-  handleSearch: PropTypes.func.isRequired,
-  regionOptions: PropTypes.arrayOf(PropTypes.string).isRequired,
-  frequencyOptions: PropTypes.arrayOf(PropTypes.string).isRequired,
-  filingMethodOptions: PropTypes.arrayOf(PropTypes.string).isRequired,
-};
-
 const Upper = ({
   activeTab,
   setActiveTab,
@@ -480,24 +458,6 @@ const Upper = ({
   </Space>
 );
 
-Upper.propTypes = {
-  activeTab: PropTypes.string.isRequired,
-  setActiveTab: PropTypes.func.isRequired,
-  searchText: PropTypes.string.isRequired,
-  setSearchText: PropTypes.func.isRequired,
-  regionFilter: PropTypes.string.isRequired,
-  setRegionFilter: PropTypes.func.isRequired,
-  frequencyFilter: PropTypes.string.isRequired,
-  setFrequencyFilter: PropTypes.func.isRequired,
-  filingMethodFilter: PropTypes.string.isRequired,
-  setFilingMethodFilter: PropTypes.func.isRequired,
-  handleReset: PropTypes.func.isRequired,
-  handleSearch: PropTypes.func.isRequired,
-  regionOptions: PropTypes.arrayOf(PropTypes.string).isRequired,
-  frequencyOptions: PropTypes.arrayOf(PropTypes.string).isRequired,
-  filingMethodOptions: PropTypes.arrayOf(PropTypes.string).isRequired,
-};
-
 const Lower = ({ filteredData }) => (
   <Space direction="vertical" size="middle" style={{ width: '100%' }}>
     <Card>
@@ -529,10 +489,6 @@ const Lower = ({ filteredData }) => (
     </Card>
   </Space>
 );
-
-Lower.propTypes = {
-  filteredData: PropTypes.arrayOf(PropTypes.object).isRequired,
-};
 
 const ExistingReturns = () => {
   const [activeTab, setActiveTab] = useState('1');

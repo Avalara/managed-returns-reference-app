@@ -15,7 +15,6 @@
  * For more information, refer to the documentation or contact the development team.
  */
 
-import PropTypes from 'prop-types';
 import { Layout, Typography } from 'antd';
 import { Link } from 'react-router-dom';
 import defaultLogo from '../assets/A-Check-RGB.svg';
@@ -42,17 +41,6 @@ const AppHeader = ({ brandingConfig = {} }) => {
       </Link>
     </Header>
   );
-};
-
-AppHeader.propTypes = {
-  brandingConfig: PropTypes.shape({
-    theme: PropTypes.object,
-    branding: PropTypes.shape({
-      partnerName: PropTypes.string,
-      logoUrl: PropTypes.string,
-      faviconUrl: PropTypes.string,
-    }),
-  }),
 };
 
 export default AppHeader;

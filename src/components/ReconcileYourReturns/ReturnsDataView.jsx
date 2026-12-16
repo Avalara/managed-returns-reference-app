@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Card, Result, Table } from 'antd';
 import { useEffect } from 'react';
 
@@ -64,22 +63,15 @@ function ReturnsDataView({
       />
     </Card>
   ) : (
-    <ReturnTiles loading={loading} dataSource={tileData} />
+    <ReturnTiles
+      loading={loading}
+      dataSource={tileData}
+      companyId={companyId}
+      country={country}
+      year={year}
+      month={month}
+    />
   );
 }
-
-ReturnsDataView.propTypes = {
-  setLoading: PropTypes.func.isRequired,
-  viewMode: PropTypes.string.isRequired,
-  companyId: PropTypes.string.isRequired,
-  year: PropTypes.number.isRequired,
-  month: PropTypes.number.isRequired,
-  country: PropTypes.string.isRequired,
-  setAmountDue: PropTypes.func.isRequired,
-  setReturnCount: PropTypes.func.isRequired,
-  filters: PropTypes.object.isRequired,
-  setAvailableStates: PropTypes.func.isRequired,
-  setAvailableStatuses: PropTypes.func.isRequired,
-};
 
 export default ReturnsDataView;

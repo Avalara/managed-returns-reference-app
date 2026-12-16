@@ -25,13 +25,20 @@ import {
   Result,
   notification,
 } from 'antd';
-import PropTypes from 'prop-types';
 import { useMutation, useQuery } from '@apollo/client';
 import { createFilingCalendarRequests as CREATE_FILING_CALENDAR_REQUESTS } from '../../graphql/mutations';
-import { filingCalendarRequestWithModel as FILING_CALENDAR_REQUEST_WITH_MODEL } from '../../graphql/queries';
+import {
+  filingCalendarRequestWithModel as FILING_CALENDAR_REQUEST_WITH_MODEL,
+  companyInformation as COMPANY_INFORMATION,
+} from '../../graphql/queries';
 import { useOutletContext } from 'react-router-dom';
 import { ExclamationCircleOutlined } from '@ant-design/icons';
 import ReturnForm from './ReturnForm.jsx';
+import { FormLoading } from '../shared';
+import {
+  LEGAL_ENTITY_NAME_QUESTION_CODE,
+  EIN_QUESTION_CODE,
+} from './returns-set-up-helper';
 
 const { Text } = Typography;
 
@@ -114,19 +121,45 @@ const AddReturn = ({ taxForm, onClose }) => {
     skip: !taxForm?.taxFormCode || !companyId,
   });
 
+  // Fetch company information for prepopulating form fields
+  const {
+    loading: loadingCompanyInformation,
+    error: didErrorCompanyInformation,
+    data: companyInformationData,
+  } = useQuery(COMPANY_INFORMATION, {
+    variables: { companyId: parseInt(companyId) },
+    skip: !companyId,
+  });
+
   const requestModel =
     filingCalendarRequestModelData?.filingCalendarRequests?.value
       ?.filingCalendarRequestModel;
-  const requestData = requestModel?.data;
+  const requestModelData = requestModel?.data;
 
-  // Extract filing frequencies from the request model
-  const filingFrequencies = requestData?.formFilingFrequencies;
+  // Extract filing frequencies, filing methods, and questions from the request model
+  const {
+    questions,
+    filingMethods,
+    formFilingFrequencies,
+    canValidateEfileCredentials,
+    twoFactorAlias,
+  } = requestModelData || {};
 
   // Transform answers array into key-value pairs for form initial values
-  const formAnswers = requestData?.answers?.reduce((acc, answer) => {
+  const formAnswers = requestModelData?.answers?.reduce((acc, answer) => {
     acc[answer.filingQuestionCode] = answer.answer;
     return acc;
   }, {});
+
+  // Extract company information for prepopulating form fields
+  const companyInfo = companyInformationData?.companies?.value?.[0];
+  const companyFormData = companyInfo
+    ? {
+        [LEGAL_ENTITY_NAME_QUESTION_CODE]: companyInfo.name,
+        [EIN_QUESTION_CODE]: companyInfo.taxpayerIdNumber,
+        // Phone is not available in company query, so leave it empty
+      }
+    : {};
 
   /**
    * Handles closing the drawer
@@ -176,16 +209,16 @@ const AddReturn = ({ taxForm, onClose }) => {
     const data = {
       // taxAuthorityName: requestData.taxAuthorityName,
       // taxAuthorityId: requestData.taxAuthorityId,
-      region: requestData.region,
-      country: requestData.country,
+      region: requestModelData.region,
+      country: requestModelData.country,
       // endDate: requestData.endDate,
       // effDate: requestData.effDate,
       // locationCode: requestData.locationCode,
       // registrationId: requestData.registrationId, // TODO: is this needed?
       // filingFrequencyId: requestData.filingFrequencyId,
-      taxFormCode: requestData.taxFormCode,
+      taxFormCode: requestModelData.taxFormCode,
       // returnName: requestData.returnName,
-      companyReturnId: requestData.companyReturnId,
+      companyReturnId: requestModelData.companyReturnId,
       ...formattedFormValues,
     };
 
@@ -212,14 +245,15 @@ const AddReturn = ({ taxForm, onClose }) => {
     </Space>
   );
 
-  if (didErrorFilingCalendarRequestModel) {
+  if (didErrorFilingCalendarRequestModel || didErrorCompanyInformation) {
     return (
       <Drawer title={drawerTitle} open={true} onClose={onClose} width={600}>
         <Result
           status="error"
-          title="Failed to load return setupinformation"
+          title="Failed to load return set up information"
           subTitle={
             didErrorFilingCalendarRequestModel?.message ||
+            didErrorCompanyInformation?.message ||
             'An error occurred while loading the return setup information. Please try again later.'
           }
           extra={[
@@ -228,6 +262,14 @@ const AddReturn = ({ taxForm, onClose }) => {
             </Button>,
           ]}
         />
+      </Drawer>
+    );
+  }
+
+  if (loadingFilingCalendarRequestModel || loadingCompanyInformation) {
+    return (
+      <Drawer title={drawerTitle} open={true} onClose={onClose} width={600}>
+        <FormLoading />
       </Drawer>
     );
   }
@@ -254,30 +296,27 @@ const AddReturn = ({ taxForm, onClose }) => {
     >
       <ReturnForm
         ref={childFormRef}
-        loading={loadingFilingCalendarRequestModel}
         companyId={companyId}
-        region={taxForm?.region}
         taxFormCode={taxForm?.taxFormCode}
-        filingFrequencies={filingFrequencies}
-        onFinish={onFinish}
         initialValues={{
           ...formAnswers,
-          filingFrequencyId: requestData?.filingFrequencyId,
-          effDate: requestData?.effDate,
-          locationCode: requestData?.locationCode,
+          ...companyFormData,
+          filingFrequencyId: requestModelData?.filingFrequencyId,
+          effDate: requestModelData?.effDate,
+          locationCode: requestModelData?.locationCode,
+          twoFactorAuthForwardEmail:
+            requestModelData?.twoFactorAuthForwardEmail,
         }}
+        onFinish={onFinish}
+        questions={questions}
+        formFilingFrequencies={formFilingFrequencies}
+        filingMethods={filingMethods}
+        canValidateEfileCredentials={canValidateEfileCredentials}
+        twoFactorAlias={twoFactorAlias}
       />
       {modalContextHolder}
     </Drawer>
   );
-};
-
-AddReturn.propTypes = {
-  onClose: PropTypes.func.isRequired,
-  taxForm: PropTypes.shape({
-    description: PropTypes.string,
-    taxFormName: PropTypes.string,
-  }),
 };
 
 export default AddReturn;

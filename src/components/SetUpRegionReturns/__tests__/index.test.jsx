@@ -155,6 +155,16 @@ describe('SetUpRegionReturns page', () => {
     renderComponent(mocks);
     await waitFor(() => {
       expect(screen.getByText('Test Form 1')).toBeInTheDocument();
+    });
+
+    // Turn off recommended filter to see all forms
+    const recommendedSwitch = screen.getByText(
+      'Show recommended returns'
+    ).previousElementSibling;
+    fireEvent.click(recommendedSwitch);
+
+    await waitFor(() => {
+      expect(screen.getByText('Test Form 1')).toBeInTheDocument();
       expect(screen.getByText('Test Form 2')).toBeInTheDocument();
     });
   });
@@ -180,13 +190,30 @@ describe('SetUpRegionReturns page', () => {
       expect(screen.getByText('Test Form 1')).toBeInTheDocument();
     });
 
+    // Initially, the toggle is ON (showRecommended = true), so only recommended forms are shown
+    expect(screen.getByText('Test Form 1')).toBeInTheDocument();
+    expect(screen.queryByText('Test Form 2')).not.toBeInTheDocument();
+
+    // Click the toggle to turn OFF recommended filter (show all forms)
     const recommendedSwitch = screen.getByText(
       'Show recommended returns'
     ).previousElementSibling;
     fireEvent.click(recommendedSwitch);
 
-    expect(screen.getByText('Test Form 1')).toBeInTheDocument();
-    expect(screen.queryByText('Test Form 2')).not.toBeInTheDocument();
+    // Now both forms should be visible
+    await waitFor(() => {
+      expect(screen.getByText('Test Form 1')).toBeInTheDocument();
+      expect(screen.getByText('Test Form 2')).toBeInTheDocument();
+    });
+
+    // Click the toggle again to turn ON recommended filter (show only recommended)
+    fireEvent.click(recommendedSwitch);
+
+    // Now only recommended form should be visible
+    await waitFor(() => {
+      expect(screen.getByText('Test Form 1')).toBeInTheDocument();
+      expect(screen.queryByText('Test Form 2')).not.toBeInTheDocument();
+    });
   });
 
   it('should display onboarding questions with existing answers', async () => {

@@ -18,8 +18,8 @@
 import { useState } from 'react';
 import { Layout, Menu, Tooltip } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
-import PropTypes from 'prop-types';
 import {
+  GlobalOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   SettingOutlined,
@@ -45,7 +45,11 @@ const Sidebar = ({ brandingConfig, companyId }) => {
     if (path.includes('/returns/create-funding')) return ['returns-funding'];
     if (path.includes('/returns/set-up-returns')) return ['returns-setup'];
     if (path.includes('/returns/select-states')) return ['returns-setup'];
+    if (path.includes('/returns/set-up-dor')) return ['returns-setup-dor'];
     if (path.includes('/returns/get-started')) return ['returns-get-started'];
+    if (path.includes('/eu-returns/registrations')) return ['eu-registrations'];
+    if (path.includes('/eu-returns/data-drafts')) return ['eu-data-drafts'];
+    if (path.includes('/eu-returns/provisioning')) return ['eu-provisioning'];
     if (path.includes('/developer-tools/authentication'))
       return ['dev-authentication'];
     if (path.includes('/developer-tools/provisioning'))
@@ -64,6 +68,7 @@ const Sidebar = ({ brandingConfig, companyId }) => {
   const getOpenKeys = () => {
     const path = location.pathname;
 
+    if (path.includes('/eu-returns')) return ['eu-returns'];
     if (path.includes('/returns')) return ['returns'];
     if (path.includes('/developer-tools')) return ['developer-tools'];
 
@@ -72,45 +77,114 @@ const Sidebar = ({ brandingConfig, companyId }) => {
 
   const taxReturnLinks = [
     {
+      key: 'dev-provisioning',
+      labelContent: 'Provisioning',
+      path: '/developer-tools/provisioning',
+      requiresCompany: false,
+    },
+    {
       key: 'returns-get-started',
       labelContent: 'Get started',
       path: '/returns/get-started',
-    },
-    {
-      key: 'returns-reconcile',
-      labelContent: 'Reconcile',
-      path: '/returns/reconcile',
+      requiresCompany: true,
     },
     {
       key: 'returns-setup',
       labelContent: 'Set up returns',
       path: '/returns/set-up-returns',
+      requiresCompany: true,
+    },
+    {
+      key: 'returns-setup-dor',
+      labelContent: 'Set up returns (DoR)',
+      path: '/returns/set-up-dor',
+      requiresCompany: true,
     },
     {
       key: 'returns-funding',
       labelContent: 'Funding',
       path: '/returns/funding',
+      requiresCompany: true,
+    },
+    {
+      key: 'dev-data-ingest',
+      labelContent: 'Data ingest',
+      path: '/developer-tools/data-ingest',
+      requiresCompany: true,
+    },
+    {
+      key: 'returns-reconcile',
+      labelContent: 'Reconcile',
+      path: '/returns/reconcile',
+      requiresCompany: true,
+    },
+    {
+      key: 'dev-link-account',
+      labelContent: 'Link account',
+      path: '/developer-tools/link-account',
+      requiresCompany: true,
     },
   ];
 
   const processedTaxReturnItems = taxReturnLinks.map((item) => ({
     key: item.key,
-    disabled: !companyId,
-    label: !companyId ? (
-      <Tooltip title="A company selection is required to access Tax Returns.">
-        <span>{item.labelContent}</span>
-      </Tooltip>
-    ) : (
-      <Link to={item.path}>{item.labelContent}</Link>
-    ),
+    disabled: item.requiresCompany && !companyId,
+    label:
+      item.requiresCompany && !companyId ? (
+        <Tooltip title="A company selection is required to access Tax Returns.">
+          <span>{item.labelContent}</span>
+        </Tooltip>
+      ) : (
+        <Link to={item.path}>{item.labelContent}</Link>
+      ),
+  }));
+
+  const euReturnLinks = [
+    {
+      key: 'eu-provisioning',
+      labelContent: 'Provisioning',
+      path: '/eu-returns/provisioning',
+      requiresCompany: false,
+    },
+    {
+      key: 'eu-registrations',
+      labelContent: 'Registrations',
+      path: '/eu-returns/registrations',
+      requiresCompany: false,
+    },
+    {
+      key: 'eu-data-drafts',
+      labelContent: 'Data & drafts',
+      path: '/eu-returns/data-drafts',
+      requiresCompany: false,
+    },
+  ];
+
+  const processedEuReturnItems = euReturnLinks.map((item) => ({
+    key: item.key,
+    disabled: item.requiresCompany && !companyId,
+    label:
+      item.requiresCompany && !companyId ? (
+        <Tooltip title="A company selection is required to access this page.">
+          <span>{item.labelContent}</span>
+        </Tooltip>
+      ) : (
+        <Link to={item.path}>{item.labelContent}</Link>
+      ),
   }));
 
   const menuItems = [
     {
       key: 'returns',
       icon: <TableOutlined />,
-      label: 'Tax returns',
+      label: 'Tax returns (US)',
       children: processedTaxReturnItems,
+    },
+    {
+      key: 'eu-returns',
+      icon: <GlobalOutlined />,
+      label: 'VAT returns (EU)',
+      children: processedEuReturnItems,
     },
     {
       key: 'developer-tools',
@@ -122,18 +196,6 @@ const Sidebar = ({ brandingConfig, companyId }) => {
           label: (
             <Link to="/developer-tools/authentication">Authentication</Link>
           ),
-        },
-        {
-          key: 'dev-provisioning',
-          label: <Link to="/developer-tools/provisioning">Provisioning</Link>,
-        },
-        {
-          key: 'dev-data-ingest',
-          label: <Link to="/developer-tools/data-ingest">Data ingest</Link>,
-        },
-        {
-          key: 'dev-link-account',
-          label: <Link to="/developer-tools/link-account">Link account</Link>,
         },
         {
           key: 'dev-branding-settings',
@@ -171,18 +233,6 @@ const Sidebar = ({ brandingConfig, companyId }) => {
       />
     </Sider>
   );
-};
-
-Sidebar.propTypes = {
-  brandingConfig: PropTypes.shape({
-    theme: PropTypes.shape({
-      colorPrimary: PropTypes.string,
-    }),
-    branding: PropTypes.shape({
-      partnerName: PropTypes.string,
-    }),
-  }),
-  companyId: PropTypes.string,
 };
 
 export default Sidebar;

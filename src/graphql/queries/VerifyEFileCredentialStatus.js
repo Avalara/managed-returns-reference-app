@@ -1,7 +1,7 @@
 import { gql } from '@apollo/client';
 
 export const verifyEFileCredentialStatus = gql`
-  query VerifyEFileCredentialStatus($companyId: Int!, $jobId: Float!) {
+  query VerifyEFileCredentialStatus($companyId: Int!, $jobId: BigInt!) {
     verifyEFileCredentialStatus(companyId: $companyId, jobId: $jobId) {
       jobId
       status

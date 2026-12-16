@@ -1,8 +1,8 @@
 import React from 'react';
-import PropTypes from 'prop-types';
-import { Form, Radio, Input } from 'antd';
+import { Form, Radio, Input, Checkbox } from 'antd';
 import { CustomTooltip } from '../shared/index.js';
 import { EyeInvisibleOutlined, EyeTwoTone } from '@ant-design/icons';
+import { isTwoFactorAuthQuestion } from './returns-set-up-helper';
 
 const ReturnQuestion = ({
   dataType,
@@ -35,10 +35,29 @@ const ReturnQuestion = ({
     const rules = [];
 
     if (required) {
-      rules.push({
-        required: true,
-        message: `Please answer this question`,
-      });
+      // For checkboxes (TwoFactorAuthEmail), we need special validation
+      if (
+        dataType === 'BOOLEAN' &&
+        isTwoFactorAuthQuestion({ filingQuestionCode })
+      ) {
+        rules.push({
+          validator: (_, value) => {
+            if (value === true) {
+              return Promise.resolve();
+            }
+            return Promise.reject(
+              new Error(
+                'Please confirm that you have updated your email address'
+              )
+            );
+          },
+        });
+      } else {
+        rules.push({
+          required: true,
+          message: `Please answer this question`,
+        });
+      }
     }
 
     if (regex && dataType === 'STRING') {
@@ -52,6 +71,28 @@ const ReturnQuestion = ({
   };
 
   if (dataType === 'BOOLEAN') {
+    // For two-factor authentication confirmation, use a single checkbox
+    if (isTwoFactorAuthQuestion({ filingQuestionCode })) {
+      return (
+        <Form.Item
+          name={filingQuestionCode}
+          rules={createRules()}
+          help={statusText}
+          hasFeedback={hasFeedback}
+          validateStatus={validateStatus}
+          valuePropName="checked"
+        >
+          <Checkbox
+            checked={value}
+            onChange={(e) => onChange && onChange(e.target.checked)}
+          >
+            {labelWithHelp}
+          </Checkbox>
+        </Form.Item>
+      );
+    }
+
+    // For other boolean questions, use Yes/No radio buttons
     return (
       <Form.Item
         label={labelWithHelp}
@@ -111,21 +152,6 @@ const ReturnQuestion = ({
 
   // For other data types, return null for now
   return null;
-};
-
-ReturnQuestion.propTypes = {
-  dataType: PropTypes.string,
-  question: PropTypes.string,
-  filingQuestionId: PropTypes.number,
-  destination: PropTypes.string,
-  value: PropTypes.any,
-  onChange: PropTypes.func,
-  required: PropTypes.bool,
-  helpText: PropTypes.string,
-  regex: PropTypes.string,
-  regexErrorMessage: PropTypes.string,
-  hasFeedback: PropTypes.bool,
-  validateStatus: PropTypes.string,
 };
 
 export default ReturnQuestion;

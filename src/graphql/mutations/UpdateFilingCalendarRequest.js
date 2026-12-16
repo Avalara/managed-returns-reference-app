@@ -17,23 +17,43 @@
 
 import { gql } from '@apollo/client';
 
-export const updateFilingCalendarRequest = gql`
-  mutation UpdateFilingCalendarRequest(
-    $companyId: Int!
-    $id: Float
-    $data: UpdateFilingRequestDataModelInput!
-  ) {
-    updateFilingCalendarRequest(
-      input: {
-        companyId: $companyId
-        id: $id
-        data: $data
-        filingRequestStatusId: CHANGEREQUEST
-      }
+// The API requires filingRequestStatusId but does not allow changing it, and
+// the schema's input and enum type names are not known here. So the current
+// status goes in as an enum literal, limited to the known values.
+const FILING_REQUEST_STATUSES = [
+  'NEW',
+  'PENDING',
+  'CHANGEREQUEST',
+  'VALIDATED',
+  'ACTIVE',
+  'PENDINGSTOP',
+  'INACTIVE',
+  'REQUESTAPPROVED',
+  'REQUESTDENIED',
+];
+
+export const buildUpdateFilingCalendarRequest = (currentStatus) => {
+  const status = FILING_REQUEST_STATUSES.includes(currentStatus)
+    ? currentStatus
+    : 'PENDING';
+  return gql`
+    mutation UpdateFilingCalendarRequest(
+      $companyId: Int!
+      $id: BigInt
+      $data: UpdateFilingRequestDataModelInput!
     ) {
-      companyId
-      filingRequestStatusId
-      id
+      updateFilingCalendarRequest(
+        input: {
+          companyId: $companyId
+          id: $id
+          data: $data
+          filingRequestStatusId: ${status}
+        }
+      ) {
+        companyId
+        filingRequestStatusId
+        id
+      }
     }
-  }
-`;
+  `;
+};

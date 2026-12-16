@@ -1,4 +1,3 @@
-import { PropTypes } from 'prop-types';
 import { Badge } from 'antd';
 
 export function getPrettyStatus(filingStatus) {
@@ -49,10 +48,6 @@ const ReturnsStatus = ({ filingStatus }) => {
   const [statusString, badgeStatus] = getPrettyStatus(filingStatus);
 
   return <Badge status={badgeStatus} text={statusString} />;
-};
-
-ReturnsStatus.propTypes = {
-  filingStatus: PropTypes.string,
 };
 
 export default ReturnsStatus;

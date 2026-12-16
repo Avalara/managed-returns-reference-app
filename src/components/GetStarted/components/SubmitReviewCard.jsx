@@ -1,10 +1,9 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useMutation } from '@apollo/client';
 import { Alert, Button, Tag, notification } from 'antd';
 import GetStartedCard from './GetStartedCard';
 import { GET_STARTED_TASK_STATUS } from '../../shared/Constants.js';
-import { reviewFilingRequests } from '../../../graphql/mutations';
+import { reviewFilingCalendarRequests } from '../../../graphql/mutations';
 
 const cardStatus = {
   [GET_STARTED_TASK_STATUS.NOT_STARTED]: <Tag color="default">Not started</Tag>,
@@ -73,7 +72,7 @@ const SubmitReviewCard = ({
   companyId,
 }) => {
   const [submitReviewMutation, { loading: isSubmittingSubmitReview }] =
-    useMutation(reviewFilingRequests, {
+    useMutation(reviewFilingCalendarRequests, {
       onCompleted: () => {
         notification.success({
           message: 'Review submission successful',
@@ -141,15 +140,3 @@ const SubmitReviewCard = ({
 };
 
 export default SubmitReviewCard;
-
-SubmitReviewCard.propTypes = {
-  submitReviewStatus: PropTypes.oneOf(Object.values(GET_STARTED_TASK_STATUS))
-    .isRequired,
-  refetchFilingStatus: PropTypes.func.isRequired,
-  setUpReturnsStatus: PropTypes.oneOf(Object.values(GET_STARTED_TASK_STATUS))
-    .isRequired,
-  fundingPOAStatus: PropTypes.oneOf(Object.values(GET_STARTED_TASK_STATUS))
-    .isRequired,
-  companyId: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
-    .isRequired,
-};

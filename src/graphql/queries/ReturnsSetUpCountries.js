@@ -1,16 +1,30 @@
 import { gql } from '@apollo/client';
 
-export const returnsSetUpCountries = gql`
-  query ReturnsSetUpCountries($companyId: Int!) {
-    returnsSetUpCountries(input: { companyId: $companyId }) {
+export const returnsSetUpStatus = gql`
+  query ReturnsSetUpStatus($companyId: Int!) {
+    companies(id: $companyId) {
       value {
-        id
-        country
-        state
-        description
-        returns
-        status
-        action
+        setupStatus {
+          companyId
+          companyName
+          returnsSetupComplete
+          poaStatus
+          submitForReviewStatus
+          completedRegions {
+            country
+            region
+            taxFormCode
+            effectiveDate
+            endDate
+          }
+          remainingRegions {
+            country
+            region
+            taxFormCode
+            effectiveDate
+            endDate
+          }
+        }
       }
     }
   }

@@ -169,8 +169,4 @@ const Funding = () => {
   );
 };
 
-Funding.propTypes = {
-  // Add any props here if needed
-};
-
 export default Funding;

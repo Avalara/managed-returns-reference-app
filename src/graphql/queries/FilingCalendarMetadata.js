@@ -47,6 +47,7 @@ export const filingCalendarMetadata = gql`
               outletReportingMethodId
               region
               dorWebsite
+              isTwoFactorAuthRequired
             }
           }
         }

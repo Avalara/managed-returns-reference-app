@@ -123,7 +123,6 @@ const mocks = [
       query: COMPANY_SUGGESTED_RETURNS,
       variables: {
         companyId: 1,
-        country: 'US',
       },
     },
     result: {
@@ -133,6 +132,7 @@ const mocks = [
             {
               suggestedTaxForms: [
                 {
+                  country: 'US',
                   region: 'CA',
                   suggestedReturns: [
                     {
@@ -141,6 +141,7 @@ const mocks = [
                   ],
                 },
                 {
+                  country: 'US',
                   region: 'HI',
                   suggestedReturns: [
                     {
@@ -158,9 +159,6 @@ const mocks = [
   {
     request: {
       query: REGIONS,
-      variables: {
-        country: 'US',
-      },
     },
     result: {
       data: {
@@ -237,7 +235,6 @@ describe('SetUpReturnsTable', () => {
           query: COMPANY_SUGGESTED_RETURNS,
           variables: {
             companyId: 1,
-            country: 'US',
           },
         },
         error: new Error('An error occurred'),
@@ -245,9 +242,6 @@ describe('SetUpReturnsTable', () => {
       {
         request: {
           query: REGIONS,
-          variables: {
-            country: 'US',
-          },
         },
         error: new Error('An error occurred'),
       },

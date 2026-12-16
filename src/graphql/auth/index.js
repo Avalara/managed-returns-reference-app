@@ -6,22 +6,20 @@ import config from '../../config';
 class AuthService {
   async login() {
     let response;
-    const creds = `${localStorage.getItem('clientId')}:${localStorage.getItem(
-      'clientSecret'
-    )}`;
-
-    const encodedCredentials = btoa(creds);
+    const clientId = localStorage.getItem('clientId');
+    const clientSecret = localStorage.getItem('clientSecret');
 
     try {
       response = await axios({
         method: 'post',
         url: config.TOKEN_URL,
-        data: {
+        data: new URLSearchParams({
           grant_type: 'client_credentials',
-        },
+          client_id: clientId,
+          client_secret: clientSecret,
+        }),
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
-          Authorization: `Basic ${encodedCredentials}`,
         },
       });
     } catch (fetchErr) {
@@ -40,19 +38,17 @@ class AuthService {
 
   // Reusable function to generate auth token with custom credentials
   async generateAuthToken(clientId, clientSecret) {
-    const creds = `${clientId}:${clientSecret}`;
-    const encodedCredentials = btoa(creds);
-
     try {
       const response = await axios({
         method: 'post',
         url: config.TOKEN_URL,
-        data: {
+        data: new URLSearchParams({
           grant_type: 'client_credentials',
-        },
+          client_id: clientId,
+          client_secret: clientSecret,
+        }),
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
-          Authorization: `Basic ${encodedCredentials}`,
         },
       });
 

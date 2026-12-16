@@ -15,8 +15,7 @@
  * For more information, refer to the documentation or contact the development team.
  */
 
-import React, { useRef } from 'react';
-import PropTypes from 'prop-types';
+import React, { useMemo, useRef } from 'react';
 import {
   Drawer,
   Space,
@@ -33,7 +32,7 @@ import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { filingCalendarRequestWithModel as FILING_CALENDAR_REQUEST_WITH_MODEL } from '../../graphql/queries';
 import {
   cancelFilingCalendarRequest as CANCEL_FILING_CALENDAR_REQUEST,
-  updateFilingCalendarRequest as UPDATE_FILING_CALENDAR_REQUEST,
+  buildUpdateFilingCalendarRequest,
   createFilingCalendarRequests as CREATE_FILING_CALENDAR_REQUESTS,
 } from '../../graphql/mutations';
 import ReturnForm from './ReturnForm.jsx';
@@ -52,10 +51,11 @@ const { Text } = Typography;
  * @param {Object} props - Component props
  * @param {Object} props.returnData - The return data object containing id, taxFormName, description etc.
  * @param {Function} props.onClose - Callback function to close the drawer
+ * @param {Function} [props.onUpdated] - Called after the request was updated or cancelled, before the drawer closes
  *
  * @returns {React.ReactElement} The drawer component.
  */
-const EditFilingRequest = ({ returnData, onClose }) => {
+const EditFilingRequest = ({ returnData, onClose, onUpdated }) => {
   // TODO : show alert for form dependencies ?
   // TODO : Do we need to disable filing frequency input ?
   // Refs and context
@@ -84,6 +84,7 @@ const EditFilingRequest = ({ returnData, onClose }) => {
         placement: 'topRight',
         duration: 10,
       });
+      onUpdated?.();
       onClose();
     },
     onError: (error) => {
@@ -105,11 +106,45 @@ const EditFilingRequest = ({ returnData, onClose }) => {
     },
   });
 
+  // Query variables for fetching filing request data
+  const queryVariables = {
+    companyId: parseInt(companyId),
+    taxFormCode: returnData?.taxFormCode,
+    filter: `id eq ${returnData.id}`,
+  };
+
+  // Fetch filing calendar request data
+  const {
+    loading: loadingFilingCalendarRequestData,
+    error: didErrorFilingCalendarRequestData,
+    data: filingCalendarRequestData,
+  } = useQuery(FILING_CALENDAR_REQUEST_WITH_MODEL, {
+    variables: queryVariables,
+    skip: !returnData.id || !companyId,
+    // The request can change between opens (an edit saved here, or the
+    // backend), and the query has no id for Apollo to update the cache by.
+    // Always load the latest answers.
+    fetchPolicy: 'network-only',
+  });
+
+  // Extract and transform data for form initialization
+  const filingRequests =
+    filingCalendarRequestData?.filingCalendarRequests?.value?.filingRequests
+      ?.value;
+  // The mutation must carry the request's current status.
+  const updateDocument = useMemo(
+    () =>
+      buildUpdateFilingCalendarRequest(
+        filingRequests?.[0]?.filingRequestStatusId
+      ),
+    [filingRequests]
+  );
+
   // Update filing calendar request
   const [
     updateFilingCalendarRequest,
     { loading: isUpdatingFilingCalendarRequest },
-  ] = useMutation(UPDATE_FILING_CALENDAR_REQUEST, {
+  ] = useMutation(updateDocument, {
     onCompleted: () => {
       notification.success({
         message: `Return updated successfully`,
@@ -124,6 +159,7 @@ const EditFilingRequest = ({ returnData, onClose }) => {
         placement: 'topRight',
         duration: 10,
       });
+      onUpdated?.();
       onClose();
     },
     onError: (error) => {
@@ -145,32 +181,18 @@ const EditFilingRequest = ({ returnData, onClose }) => {
     },
   });
 
-  // Query variables for fetching filing request data
-  const queryVariables = {
-    companyId: parseInt(companyId),
-    taxFormCode: returnData?.taxFormCode,
-    filter: `id eq ${returnData.id}`,
-  };
-
-  // Fetch filing calendar request data
-  const {
-    loading: loadingFilingCalendarRequestData,
-    error: didErrorFilingCalendarRequestData,
-    data: filingCalendarRequestData,
-  } = useQuery(FILING_CALENDAR_REQUEST_WITH_MODEL, {
-    variables: queryVariables,
-    skip: !returnData.id || !companyId,
-  });
-
-  // Extract and transform data for form initialization
-  const filingRequests =
-    filingCalendarRequestData?.filingCalendarRequests?.value?.filingRequests
-      ?.value;
   const requestData = Array.isArray(filingRequests)
     ? filingRequests[0]?.data
     : null;
 
-  // TODO: extract filing frequencies
+  const {
+    questions = [],
+    formFilingFrequencies = [],
+    filingMethods = [],
+    canValidateEfileCredentials,
+    twoFactorAlias,
+  } = filingCalendarRequestData?.filingCalendarRequests?.value
+    ?.filingCalendarRequestModel?.data || {};
 
   // Transform answers array into key-value pairs for form initial values
   const formAnswers =
@@ -241,7 +263,6 @@ const EditFilingRequest = ({ returnData, onClose }) => {
       taxFormCode: requestData?.taxFormCode || '',
       companyReturnId: requestData?.companyReturnId,
       taxAuthorityName: requestData?.taxAuthorityName || '',
-      returnName: requestData?.returnName || '',
       ...formattedFormValues,
     };
 
@@ -337,6 +358,7 @@ const EditFilingRequest = ({ returnData, onClose }) => {
             type="primary"
             onClick={handleSubmit}
             loading={isUpdatingFilingCalendarRequest}
+            disabled={loadingFilingCalendarRequestData}
           >
             Save
           </Button>
@@ -354,40 +376,23 @@ const EditFilingRequest = ({ returnData, onClose }) => {
         companyId={companyId}
         region={returnData?.region}
         taxFormCode={returnData?.taxFormCode}
-        // TODO: do we need to pass filing frequencies here?
+        questions={questions}
+        formFilingFrequencies={formFilingFrequencies}
+        filingMethods={filingMethods}
         onFinish={onFinish}
+        canValidateEfileCredentials={canValidateEfileCredentials}
+        twoFactorAlias={twoFactorAlias}
         initialValues={{
           ...formAnswers,
           filingFrequencyId: requestData?.filingFrequencyId,
           effDate: requestData?.effDate,
           locationCode: requestData?.locationCode,
+          twoFactorAuthForwardEmail: requestData?.twoFactorAuthForwardEmail,
         }}
       />
       {modalContextHolder}
     </Drawer>
   );
-};
-
-EditFilingRequest.propTypes = {
-  /** The return data object containing filing request information */
-  returnData: PropTypes.shape({
-    /** Unique identifier for the return */
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    /** Display name of the tax form */
-    taxFormName: PropTypes.string,
-    /** Tax form code identifier */
-    taxFormCode: PropTypes.string,
-    /** Country code */
-    country: PropTypes.string,
-    /** Region/state code */
-    region: PropTypes.string,
-    /** Description of the tax authority */
-    description: PropTypes.string,
-    /** Current status of the return */
-    status: PropTypes.string,
-  }).isRequired,
-  /** Callback function to close the drawer */
-  onClose: PropTypes.func.isRequired,
 };
 
 /**
@@ -473,13 +478,19 @@ const EditFilingCalendar = ({ returnData, onClose }) => {
   const requestModel =
     filingCalendarRequestModelData?.filingCalendarRequests?.value
       ?.filingCalendarRequestModel;
-  const requestData = requestModel?.data;
+  const requestModelData = requestModel?.data;
 
-  // Extract filing frequencies from the request model
-  const filingFrequencies = requestData?.formFilingFrequencies;
+  // Extract filing frequencies, filing methods, and questions from the request model
+  const {
+    questions = [],
+    formFilingFrequencies = [],
+    filingMethods = [],
+    canValidateEfileCredentials,
+    twoFactorAlias,
+  } = requestModelData || {};
 
   // Transform answers array into key-value pairs for form initial values
-  const formAnswers = requestData?.answers?.reduce((acc, answer) => {
+  const formAnswers = requestModelData?.answers?.reduce((acc, answer) => {
     acc[answer.filingQuestionCode] = answer.answer;
     return acc;
   }, {});
@@ -544,16 +555,16 @@ const EditFilingCalendar = ({ returnData, onClose }) => {
     const data = {
       // taxAuthorityName: requestData.taxAuthorityName,
       // taxAuthorityId: requestData.taxAuthorityId,
-      region: requestData.region,
-      country: requestData.country,
+      region: requestModelData.region,
+      country: requestModelData.country,
       // endDate: requestData.endDate,
       // effDate: requestData.effDate,
       // locationCode: requestData.locationCode,
       // registrationId: requestData.registrationId, // TODO: is this needed?
       // filingFrequencyId: requestData.filingFrequencyId,
-      taxFormCode: requestData.taxFormCode,
+      taxFormCode: requestModelData.taxFormCode,
       // returnName: requestData.returnName,
-      companyReturnId: requestData.companyReturnId,
+      companyReturnId: requestModelData.companyReturnId,
       ...formattedFormValues,
     };
 
@@ -629,15 +640,20 @@ const EditFilingCalendar = ({ returnData, onClose }) => {
         ref={childFormRef}
         loading={loadingFilingCalendarRequestModel}
         companyId={companyId}
-        region={returnData?.region}
         taxFormCode={returnData?.taxFormCode}
-        filingFrequencies={filingFrequencies}
+        questions={questions}
+        formFilingFrequencies={formFilingFrequencies}
+        filingMethods={filingMethods}
         onFinish={onFinish}
+        canValidateEfileCredentials={canValidateEfileCredentials}
+        twoFactorAlias={twoFactorAlias}
         initialValues={{
           ...formAnswers,
-          filingFrequencyId: requestData?.filingFrequencyId,
-          effDate: requestData?.effDate,
-          locationCode: requestData?.locationCode,
+          filingFrequencyId: requestModelData?.filingFrequencyId,
+          effDate: requestModelData?.effDate,
+          locationCode: requestModelData?.locationCode,
+          twoFactorAuthForwardEmail:
+            requestModelData?.twoFactorAuthForwardEmail,
         }}
       />
       {modalContextHolder}
@@ -645,45 +661,24 @@ const EditFilingCalendar = ({ returnData, onClose }) => {
   );
 };
 
-EditFilingCalendar.propTypes = {
-  /** The return data object containing filing calendar information */
-  returnData: PropTypes.shape({
-    /** Unique identifier for the return */
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-    /** Display name of the tax form */
-    taxFormName: PropTypes.string,
-    /** Tax form code identifier */
-    taxFormCode: PropTypes.string,
-    /** Country code */
-    country: PropTypes.string,
-    /** Region/state code */
-    region: PropTypes.string,
-    /** Description of the tax authority */
-    description: PropTypes.string,
-    /** Current status of the return */
-    status: PropTypes.string,
-  }).isRequired,
-  /** Callback function to close the drawer */
-  onClose: PropTypes.func.isRequired,
-};
-
-const EditReturn = ({ onClose, returnData = {} }) => {
+const EditReturn = ({ onClose, onUpdated, returnData = {} }) => {
   // Determine which component to render based on status
   const status = returnData?.status;
 
   if (status === 'Pending') {
-    return <EditFilingRequest returnData={returnData} onClose={onClose} />;
+    return (
+      <EditFilingRequest
+        returnData={returnData}
+        onClose={onClose}
+        onUpdated={onUpdated}
+      />
+    );
   } else if (status === 'Active' || status === 'Expired') {
     return <EditFilingCalendar returnData={returnData} onClose={onClose} />;
   } else {
     // Default fallback
     return <EditFilingCalendar returnData={returnData} onClose={onClose} />;
   }
-};
-
-EditReturn.propTypes = {
-  onClose: PropTypes.func.isRequired,
-  returnData: PropTypes.object,
 };
 
 export default EditReturn;

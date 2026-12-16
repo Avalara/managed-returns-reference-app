@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { Card } from 'antd';
 
 const GetStartedCard = ({
@@ -30,13 +29,5 @@ const GetStartedCard = ({
     <p>{description}</p>
   </Card>
 );
-
-GetStartedCard.propTypes = {
-  title: PropTypes.string.isRequired,
-  description: PropTypes.node.isRequired,
-  statusTag: PropTypes.node,
-  actionButtons: PropTypes.array,
-  loading: PropTypes.bool,
-};
 
 export default GetStartedCard;

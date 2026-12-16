@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Tag } from 'antd';
 import GetStartedCard from './GetStartedCard';
@@ -98,13 +97,3 @@ const SetUpReturnsCard = ({
 );
 
 export default SetUpReturnsCard;
-
-SetUpReturnsCard.propTypes = {
-  setUpReturnsStatus: PropTypes.oneOf(Object.values(GET_STARTED_TASK_STATUS))
-    .isRequired,
-  setUpReturnsCounts: PropTypes.shape({
-    returnsSetUpInRegionsCount: PropTypes.number.isRequired,
-    totalRegionsCount: PropTypes.number.isRequired,
-  }).isRequired,
-  refetchSetUpReturnsStatus: PropTypes.func.isRequired,
-};

@@ -51,9 +51,9 @@ export const filingCalendarRequestWithModel = gql`
               filingFrequencyId
               effDate
               endDate
+              twoFactorAuthForwardEmail
               companyReturnId
               taxAuthorityName
-              returnName
             }
           }
         }
@@ -79,8 +79,9 @@ export const filingCalendarRequestWithModel = gql`
             #            returnName
             #            taxAuthorityId
             #            taxAuthorityName
-            #            canValidateEfileCredentails
-            #            twoFactorAuthForwardEmail
+            canValidateEfileCredentials
+            twoFactorAuthForwardEmail
+            twoFactorAlias
             formFilingFrequencies {
               description
               filingFrequency
@@ -91,29 +92,29 @@ export const filingCalendarRequestWithModel = gql`
                 transactionalPeriodStart
               }
             }
-            #            questions {
-            #              dataType
-            #              destination
-            #              filingQuestionId
-            #              filingQuestionCode
-            #              helpText
-            #              maxLength
-            #              question
-            #              regex
-            #              required
-            #              sortOrder
-            #              defaultAnswer
-            #            }
-            #            filingMethods {
-            #              filingMethod
-            #              filingMethodId
-            #            }
-            #            expireOptions {
-            #              transactionalPeriodStart
-            #              transactionalPeriodEnd
-            #              filingDueDate
-            #              cycleName
-            #            }
+            questions {
+              dataType
+              destination
+              filingQuestionId
+              filingQuestionCode
+              helpText
+              maxLength
+              question
+              regex
+              required
+              sortOrder
+              defaultAnswer
+            }
+            filingMethods {
+              filingMethod
+              filingMethodId
+            }
+            expireOptions {
+              transactionalPeriodStart
+              transactionalPeriodEnd
+              filingDueDate
+              cycleName
+            }
           }
         }
       }

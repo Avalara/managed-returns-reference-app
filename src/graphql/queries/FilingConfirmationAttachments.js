@@ -17,16 +17,18 @@
 
 import { gql } from '@apollo/client';
 
-export const filingConfirmationAttachments = gql`
-  query FilingConfirmationAttachments(
+export const filingAttachmentsByDownloadType = gql`
+  query FilingAttachmentsByDownloadType(
     $companyId: Int!
     $year: Int!
     $month: Int!
+    $downloadType: DownloadType!
   ) {
-    filingConfirmationAttachments(
+    filingAttachmentsByDownloadType(
       companyId: $companyId
       year: $year
       month: $month
+      downloadType: $downloadType
     )
   }
 `;

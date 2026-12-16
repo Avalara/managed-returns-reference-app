@@ -16,8 +16,7 @@
  */
 
 import React, { useState } from 'react';
-import { Form, Button, Typography } from 'antd';
-import PropTypes from 'prop-types';
+import { Form, Button, Typography, Divider } from 'antd';
 import { useMutation, useQuery } from '@apollo/client';
 import { verifyEFileCredentialStatus as VERIFY_EFILE_CREDENTIAL_STATUS } from '../../graphql/queries';
 import { verifyEFileCredential as VERIFY_EFILE_CREDENTIAL } from '../../graphql/mutations';
@@ -38,9 +37,9 @@ const EfileCredentialVerification = ({
   form,
   companyId,
   taxFormCode,
-  standardQuestions,
-  region,
+  efileQuestions,
   dorWebsite,
+  canValidateEfileCredentials,
 }) => {
   const [status, setStatus] = useState(''); // 'success_login', 'failed_login', 'error', 'warning', 'validating'
   const [attempts, setAttempts] = useState(0);
@@ -146,7 +145,7 @@ const EfileCredentialVerification = ({
 
         const { data } = await checkCredentialStatus({
           companyId: Number(companyId),
-          jobId: parseFloat(jobId),
+          jobId: jobId.toString(),
         });
 
         const statusResponse = data?.verifyEFileCredentialStatus;
@@ -182,54 +181,49 @@ const EfileCredentialVerification = ({
 
   return (
     <>
+      <Divider orientation="left" orientationMargin="0">
+        E-file Login
+      </Divider>
       <Text style={{ marginBottom: 24, display: 'block' }}>
         Enter your{' '}
         <a href={dorWebsite} target="_blank" rel="noreferrer">
-          {region} DOR website{' '}
+          tax authority website
         </a>{' '}
         login details so Avalara can file for you.
       </Text>
 
       {/* Render username field using ReturnQuestion */}
-      {standardQuestions.find(isEfileUsernameQuestion) && (
+      {efileQuestions.find(isEfileUsernameQuestion) && (
         <ReturnQuestion
-          {...standardQuestions.find(isEfileUsernameQuestion)}
+          {...efileQuestions.find(isEfileUsernameQuestion)}
           hasFeedback={!!status}
           validateStatus={getValidationStatus()}
         />
       )}
 
       {/* Render password field using ReturnQuestion */}
-      {standardQuestions.find(isEfilePasswordQuestion) && (
+      {efileQuestions.find(isEfilePasswordQuestion) && (
         <ReturnQuestion
-          {...standardQuestions.find(isEfilePasswordQuestion)}
+          {...efileQuestions.find(isEfilePasswordQuestion)}
           dataType="PASSWORD"
           hasFeedback={!!status}
           validateStatus={getValidationStatus()}
           statusText={status ? getHelpText() : undefined}
         />
       )}
-      <Form.Item>
-        <Button
-          type="default"
-          onClick={handleTestEFileLogin}
-          loading={status === 'validating'}
-        >
-          Test your login
-        </Button>
-      </Form.Item>
+      {canValidateEfileCredentials && (
+        <Form.Item>
+          <Button
+            type="default"
+            onClick={handleTestEFileLogin}
+            loading={status === 'validating'}
+          >
+            Test your login
+          </Button>
+        </Form.Item>
+      )}
     </>
   );
-};
-
-EfileCredentialVerification.propTypes = {
-  form: PropTypes.object.isRequired,
-  companyId: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
-    .isRequired,
-  taxFormCode: PropTypes.string.isRequired,
-  region: PropTypes.string.isRequired,
-  dorUrl: PropTypes.string,
-  standardQuestions: PropTypes.arrayOf(PropTypes.object).isRequired,
 };
 
 export default EfileCredentialVerification;
