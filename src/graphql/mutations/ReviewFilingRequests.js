@@ -17,11 +17,12 @@
 
 import { gql } from '@apollo/client';
 
-export const reviewFilingRequests = gql`
-  mutation ReviewFilingRequests($companyId: Int!) {
-    reviewFilingRequests(companyId: $companyId) {
+export const reviewFilingCalendarRequests = gql`
+  mutation ReviewFilingCalendarRequests($companyId: Int!) {
+    reviewFilingCalendarRequests(companyId: $companyId) {
       id
       success
+      message
     }
   }
 `;

@@ -15,6 +15,7 @@ import Funding from './components/Funding';
 import CreateFunding from './components/CreateFunding';
 import GetStarted from './components/GetStarted';
 import SetUpReturns from './components/SetUpReturns';
+import SetUpDor from './components/SetUpDor';
 import SelectStates from './components/SelectStates';
 import Authentication from './components/Authentication';
 import Provisioning from './components/Provisioning';
@@ -25,6 +26,9 @@ import NotFound from './routes/NotFound';
 import ErrorPage from './routes/Error';
 import SetUpStateReturns from './components/SetUpRegionReturns';
 import ExistingReturns from './components/ExistingReturns';
+import EuProvisioning from './components/EuProvisioning';
+import EuRegistrations from './components/EuRegistrations';
+import EuDataDrafts from './components/EuDataDrafts';
 
 const router = createBrowserRouter([
   {
@@ -56,7 +60,7 @@ const router = createBrowserRouter([
                 element: <ReconcileYourReturns />,
               },
               {
-                path: ':country/:region/:year/:month',
+                path: 'return/:filingReturnId',
                 element: <ReturnDetails />,
               },
             ],
@@ -82,6 +86,13 @@ const router = createBrowserRouter([
               crumb: () => (
                 <Link to="/returns/set-up-returns">Set up returns</Link>
               ),
+            },
+          },
+          {
+            path: 'set-up-dor',
+            element: <SetUpDor />,
+            handle: {
+              crumb: () => <Link to="/returns/set-up-dor">Set up DoR</Link>,
             },
           },
           {
@@ -113,6 +124,38 @@ const router = createBrowserRouter([
             element: <GetStarted />,
             handle: {
               crumb: () => <Link to="/returns/get-started">Get started</Link>,
+            },
+          },
+        ],
+      },
+      {
+        path: 'eu-returns',
+        children: [
+          {
+            path: 'registrations',
+            element: <EuRegistrations />,
+            handle: {
+              crumb: () => (
+                <Link to="/eu-returns/registrations">EU registrations</Link>
+              ),
+            },
+          },
+          {
+            path: 'data-drafts',
+            element: <EuDataDrafts />,
+            handle: {
+              crumb: () => (
+                <Link to="/eu-returns/data-drafts">EU data & drafts</Link>
+              ),
+            },
+          },
+          {
+            path: 'provisioning',
+            element: <EuProvisioning />,
+            handle: {
+              crumb: () => (
+                <Link to="/eu-returns/provisioning">EU provisioning</Link>
+              ),
             },
           },
         ],

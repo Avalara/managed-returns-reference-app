@@ -20,7 +20,7 @@ import { gql } from '@apollo/client';
 export const filingConfirmationAttachment = gql`
   query FilingConfirmationAttachment(
     $companyId: Int!
-    $filingReturnId: Float!
+    $filingReturnId: BigInt!
   ) {
     filingConfirmationAttachment(
       companyId: $companyId

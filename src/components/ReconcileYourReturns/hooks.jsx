@@ -1,7 +1,7 @@
 import { useQuery } from '@apollo/client';
 import { useEffect, useMemo } from 'react';
 
-import { filings as FILINGS } from '../../graphql/queries';
+import { filingsByPeriod as FILINGS_BY_PERIOD } from '../../graphql/queries';
 
 import { getRegionCode, getRegionName } from '../shared/USRegions';
 
@@ -17,7 +17,7 @@ function useFilingsData({
   setAvailableStates = () => {},
   setAvailableStatuses = () => {},
 }) {
-  const { loading, error, data } = useQuery(FILINGS, {
+  const { loading, error, data } = useQuery(FILINGS_BY_PERIOD, {
     variables: {
       companyId: parseInt(companyId),
       year,
@@ -70,13 +70,15 @@ function useFilingsData({
     );
   }, [flattenedData, setAvailableStates]);
 
-  const tableData = useMemo(() => {
-    if (data) return extractTableData(data, filters);
-  }, [data, filters]);
+  const tableData = useMemo(
+    () => (data ? extractTableData(data, filters) : []),
+    [data, filters]
+  );
 
-  const tileData = useMemo(() => {
-    if (data) return extractTileData(data, filters);
-  }, [data, filters]);
+  const tileData = useMemo(
+    () => (data ? extractTileData(data, filters) : []),
+    [data, filters]
+  );
 
   useEffect(() => {
     const returnsToApprove = flattenedData.filter(
@@ -94,14 +96,14 @@ function useFilingsData({
 }
 
 function extractTileData(data, filters) {
-  if (!data?.filings) return [];
+  if (!data?.filings?.value?.[0]?.filingRegions) return [];
 
-  const regionData = data?.filings?.value[0]?.filingRegions.filter(
+  const regionData = data.filings.value[0].filingRegions.filter(
     (region) =>
       filters.state === 'All' || getRegionCode(filters.state) === region.region
   );
 
-  return regionData;
+  return regionData || [];
 }
 
 function extractTableData(data, filters) {
@@ -123,7 +125,7 @@ function extractTableData(data, filters) {
           .map((taxReturn) => ({
             key: taxReturn.id,
             id: taxReturn.id,
-            taxFormCode: taxReturn.formCode,
+            formName: taxReturn.formName,
             state: getRegionName(region.region) || '',
             registrationId: taxReturn.registrationId,
             frequency: taxReturn.filingFrequency,

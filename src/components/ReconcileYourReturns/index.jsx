@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import utcPlugin from 'dayjs/plugin/utc';
 import timezonePlugin from 'dayjs/plugin/timezone';
-import { notification, theme, Layout, Typography } from 'antd';
+import { App, Layout, Typography } from 'antd';
 
 import BreadcrumbMenu from '../../components/BreadCrumbMenu';
 import Upper from './Upper';
@@ -11,17 +11,15 @@ import Lower from './Lower';
 import { PageHeader } from '../shared';
 import { DEFAULT_COUNTRY } from '../shared/Constants.js';
 
-const { Header, Content } = Layout;
+const { Content } = Layout;
 const { Title } = Typography;
 
 dayjs.extend(utcPlugin);
 dayjs.extend(timezonePlugin);
 
 const ReconcileYourReturns = () => {
-  const {
-    token: { colorBgContainer, borderRadiusLG },
-  } = theme.useToken();
   const [date, setDate] = useState(dayjs());
+  const { notification } = App.useApp();
   const { companyId } = useOutletContext();
   const [amountDue, setAmountDue] = useState();
   const [returnCount, setReturnCount] = useState();

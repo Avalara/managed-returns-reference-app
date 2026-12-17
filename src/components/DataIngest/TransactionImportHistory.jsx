@@ -11,7 +11,6 @@ import {
   Popover,
   message,
 } from 'antd';
-import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { useQuery, useLazyQuery } from '@apollo/client';
@@ -104,12 +103,6 @@ const TableFilters = ({ loading, setFilters, availableStatuses }) => {
       </Form.Item>
     </Form>
   );
-};
-
-TableFilters.propTypes = {
-  loading: PropTypes.bool.isRequired,
-  setFilters: PropTypes.func.isRequired,
-  availableStatuses: PropTypes.array.isRequired,
 };
 
 const getStatusBadge = (status) => {
@@ -250,11 +243,6 @@ const BatchErrorsDownload = ({ record, companyId }) => {
   );
 };
 
-BatchErrorsDownload.propTypes = {
-  record: PropTypes.object.isRequired,
-  companyId: PropTypes.string.isRequired,
-};
-
 const columns = [
   {
     title: 'File name',
@@ -338,12 +326,6 @@ const HistoryTable = ({ loading, dataSource, companyId }) => (
   />
 );
 
-HistoryTable.propTypes = {
-  loading: PropTypes.bool.isRequired,
-  dataSource: PropTypes.array.isRequired,
-  companyId: PropTypes.string.isRequired,
-};
-
 function applyFilters(data, filters) {
   return data.filter((item) => {
     const searchMatch =
@@ -397,8 +379,17 @@ const TransactionImportHistory = () => {
     );
   }
 
-  // Transform the data for the table
-  const transformedData = data?.transactions?.value?.importHistory?.value || [];
+  // Transform the data for the table and sort by date uploaded (createdDate) in descending order
+  const transformedData = (
+    data?.transactions?.value?.importHistory?.value || []
+  )
+    .slice() // Create a copy to avoid mutating the original array
+    .sort((a, b) => {
+      // Sort by createdDate in descending order (newest first)
+      const dateA = dayjs.utc(a.createdDate);
+      const dateB = dayjs.utc(b.createdDate);
+      return dateB.valueOf() - dateA.valueOf();
+    });
 
   // Apply filters to the data
   const filteredData = applyFilters(transformedData, filters);

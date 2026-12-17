@@ -3,6 +3,10 @@ export function getRegionName(regionCode) {
   return regionName || regionCode;
 }
 
+export function getRegionCodes() {
+  return Object.keys(regionCodeNameMap);
+}
+
 export function getRegionCode(regionName) {
   const regionCode = regionNameCodeMap[regionName];
   return regionCode || regionName;

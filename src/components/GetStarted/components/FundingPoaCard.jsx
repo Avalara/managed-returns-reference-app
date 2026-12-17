@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, Tag } from 'antd';
 import GetStartedCard from './GetStartedCard';
@@ -84,11 +83,5 @@ const FundingPoaCard = ({ fundingPOAStatus, refetchFundingStatus }) => (
     loading={fundingPOAStatus === GET_STARTED_TASK_STATUS.LOADING}
   />
 );
-
-FundingPoaCard.propTypes = {
-  fundingPOAStatus: PropTypes.oneOf(Object.values(GET_STARTED_TASK_STATUS))
-    .isRequired,
-  refetchFundingStatus: PropTypes.func.isRequired,
-};
 
 export default FundingPoaCard;

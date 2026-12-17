@@ -32,7 +32,7 @@ export const filingCalendarRequests = gql`
               filingFrequencyId
               region
               country
-              returnName
+              taxAuthorityName
               taxFormCode
             }
           }

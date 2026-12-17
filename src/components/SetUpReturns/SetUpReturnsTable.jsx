@@ -9,8 +9,6 @@ import {
 } from '../../graphql/queries';
 
 import { useMemo } from 'react';
-import PropTypes from 'prop-types';
-import { DEFAULT_COUNTRY } from '../shared/Constants.js';
 
 const SetUpReturnsTable = ({ companyId }) => {
   const navigate = useNavigate();
@@ -46,9 +44,7 @@ const SetUpReturnsTable = ({ companyId }) => {
     loading: definitionRegionsLoading,
     error: definitionRegionsError,
     data: definitionRegionsData,
-  } = useQuery(REGIONS, {
-    variables: { country: DEFAULT_COUNTRY },
-  });
+  } = useQuery(REGIONS);
 
   // Fetch suggested returns data
   const {
@@ -58,10 +54,9 @@ const SetUpReturnsTable = ({ companyId }) => {
   } = useQuery(COMPANY_SUGGESTED_RETURNS, {
     variables: {
       companyId: parseInt(companyId),
-      country: DEFAULT_COUNTRY,
     },
     skip: !companyId,
-    fetchPolicy: 'network-only', // Don't use cache, fetch from network every time
+    fetchPolicy: 'network-only',
   });
 
   // Create maps for country and region names from definitions query
@@ -143,7 +138,7 @@ const SetUpReturnsTable = ({ companyId }) => {
       if (!regionsMap[regionCode]) {
         return (regionsMap[regionCode] = {
           regionCode,
-          countryCode: DEFAULT_COUNTRY,
+          countryCode: suggestedTaxForm.country,
           status: 'NOTSTARTED',
           regionAdded: false,
           suggestedReturnsSetUpCount: 0,
@@ -364,10 +359,6 @@ const SetUpReturnsTable = ({ companyId }) => {
       }}
     />
   );
-};
-
-SetUpReturnsTable.propTypes = {
-  companyId: PropTypes.string.isRequired,
 };
 
 export default SetUpReturnsTable;

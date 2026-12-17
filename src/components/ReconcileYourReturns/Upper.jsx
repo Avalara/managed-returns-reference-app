@@ -26,14 +26,12 @@ import {
   message,
 } from 'antd';
 import dayjs from 'dayjs';
-import PropTypes from 'prop-types';
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DownloadOutlined, FilePdfOutlined } from '@ant-design/icons';
 
 import {
   liabilityReports as LIABILITY_REPORTS,
-  filingConfirmationAttachments as FILING_CONFIRMATION_ATTACHMENTS,
+  filingAttachmentsByDownloadType as FILING_ATTACHMENTS_BY_DOWNLOAD_TYPE,
 } from '../../graphql/queries';
 
 const { Title } = Typography;
@@ -76,13 +74,7 @@ const FilingPeriodSelector = ({ date, setDate }) => {
   );
 };
 
-FilingPeriodSelector.propTypes = {
-  date: PropTypes.object.isRequired,
-  setDate: PropTypes.func.isRequired,
-};
-
 const Upper = ({ companyId, date, setDate, amountDue }) => {
-  const [downloadLink, setDownloadLink] = useState();
   const [messageApi, contextHolder] = message.useMessage();
 
   const [downloadLiabilityReport, { loading: liabilityReportsLoading }] =
@@ -96,7 +88,7 @@ const Upper = ({ companyId, date, setDate, amountDue }) => {
     });
 
   const [downloadFilingConfirmation, { loading: filingConfirmationsLoading }] =
-    useLazyQuery(FILING_CONFIRMATION_ATTACHMENTS, {
+    useLazyQuery(FILING_ATTACHMENTS_BY_DOWNLOAD_TYPE, {
       onError: (error) => {
         messageApi.error(
           `Failed to download filing confirmations: ${error.message}`
@@ -152,11 +144,12 @@ const Upper = ({ companyId, date, setDate, amountDue }) => {
           companyId: parseInt(companyId),
           year: date.year(),
           month: date.month(),
+          downloadType: 'RETURNCONFIRMATIONS',
         },
       });
 
-      if (data && data.filingConfirmationAttachments) {
-        const byteArray = new Uint8Array(data.filingConfirmationAttachments);
+      if (data && data.filingAttachmentsByDownloadType) {
+        const byteArray = new Uint8Array(data.filingAttachmentsByDownloadType);
         const blob = new Blob([byteArray], {
           type: 'application/octet-stream',
         });
@@ -196,12 +189,6 @@ const Upper = ({ companyId, date, setDate, amountDue }) => {
             <DownloadOutlined />
             Download liability reports
           </Button>
-          {downloadLink && (
-            <>
-              <br />
-              <a href={downloadLink}>Download</a>
-            </>
-          )}
           <Button
             type="default"
             onClick={downloadFilingConfirmations}
@@ -227,13 +214,6 @@ const Upper = ({ companyId, date, setDate, amountDue }) => {
       )}
     </Flex>
   );
-};
-
-Upper.propTypes = {
-  companyId: PropTypes.string.isRequired,
-  date: PropTypes.object.isRequired,
-  setDate: PropTypes.func.isRequired,
-  amountDue: PropTypes.number,
 };
 
 export default Upper;

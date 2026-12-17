@@ -1,7 +1,101 @@
 import { gql } from '@apollo/client';
 
-export const filings = gql`
-  query filings(
+// Fetch filings by filingReturnId with full details for ReturnDetails page
+export const filingsByReturnId = gql`
+  query filingsByReturnId($companyId: Int!, $filingReturnId: Int!) {
+    filings(
+      input: {
+        companyId: $companyId
+        filingReturnId: $filingReturnId
+        creditdetails: true
+      }
+    ) {
+      value {
+        companyId
+        month
+        year
+        filingRegions {
+          country
+          region
+          returns {
+            id
+            accrualType
+            status
+            taxFormCode
+            formName
+            description
+            filingFrequency
+            registrationId
+            startPeriod
+            endPeriod
+            taxAuthorityId
+            returnTaxSummary {
+              reportableSalesAmount
+              taxableAmount
+              taxAmount
+            }
+            returnTaxDetails {
+              salesAmount
+              nonTaxableAmount
+              taxAmount
+              taxType
+            }
+            adjustments {
+              id
+              amount
+              type
+              accountType
+              period
+              reason
+            }
+            payments {
+              id
+              paymentAmount
+              type
+            }
+            augmentations {
+              id
+              fieldAmount
+              fieldName
+            }
+            appliedCarryOverCredits {
+              totalSales
+              totalTax
+              totalTaxable
+              transactionDetails {
+                docCode
+                docDate
+                resultCode
+                totalExempt
+                totalTax
+                totalTaxable
+                transactionId
+              }
+            }
+            excludedCarryOverCredits {
+              totalSales
+              totalTax
+              totalTaxable
+              transactionDetails {
+                docCode
+                docDate
+                resultCode
+                totalExempt
+                totalTax
+                totalTaxable
+                transactionId
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+// Fetch filings by period (year/month) with summary details for ReconcileYourReturns
+export const filingsByPeriod = gql`
+  query filingsByPeriod(
     $companyId: Int!
     $year: Int!
     $month: Int!
@@ -45,45 +139,12 @@ export const filings = gql`
             taxableAmount
           }
           returns {
-            accrualType
-            description
-            endPeriod
-            filedDate
-            filingCalendarId
             filingFrequency
-            filingType
-            formCode
             formName
             id
             registrationId
-            startPeriod
             status
-            taxAuthorityId
             totalAdjustments
-            totalAugmentations
-            totalPayments
-            type
-            adjustments {
-              accountType
-              amount
-              filingId
-              id
-              isCalculated
-              period
-              reason
-              type
-            }
-            payments {
-              paymentAmount
-              type
-            }
-            returnTaxDetails {
-              nonTaxableAmount
-              numberOfNights
-              salesAmount
-              taxAmount
-              taxType
-            }
             returnTaxSummary {
               collectAmount
               nonTaxableAccrualAmount
@@ -117,13 +178,6 @@ export const filings = gql`
           taxAmount
           taxableAccrualAmount
           taxableAmount
-        }
-        taxDetails {
-          nonTaxableAmount
-          numberOfNights
-          salesAmount
-          taxAmount
-          taxType
         }
       }
     }

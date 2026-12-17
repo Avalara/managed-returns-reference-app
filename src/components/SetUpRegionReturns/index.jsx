@@ -39,12 +39,9 @@ const SetUpRegionReturns = () => {
   const [searchParams] = useSearchParams();
   const countryCode = searchParams.get('countryCode');
   const regionCode = searchParams.get('regionCode');
-  const {
-    token: { borderRadiusLG },
-  } = theme.useToken();
 
   const [searchText, setSearchText] = useState('');
-  const [showRecommended, setShowRecommended] = useState(false);
+  const [showRecommended, setShowRecommended] = useState(true);
 
   // Create/Update onboarding answer
   const [createAnswer, { loading: createLoading }] = useMutation(
@@ -142,8 +139,8 @@ const SetUpRegionReturns = () => {
       updateAnswer({
         variables: {
           onboardingQuestionAnswerId: existingAnswer.onboardingQuestionAnswerId,
-          questionId: question.questionId,
-          answerId: answerValue || 0,
+          questionId: String(question.questionId),
+          answerId: String(answerValue || 0),
         },
       })
         .catch(() => {
@@ -158,8 +155,8 @@ const SetUpRegionReturns = () => {
       // Create new answer
       createAnswer({
         variables: {
-          questionId: question.questionId,
-          answerId: answerValue || 0,
+          questionId: String(question.questionId),
+          answerId: String(answerValue || 0),
         },
       })
         .catch(() => {

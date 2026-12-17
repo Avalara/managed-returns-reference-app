@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { Tooltip } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 
@@ -41,14 +40,6 @@ const CustomTooltip = ({
       {icon}
     </Tooltip>
   );
-};
-
-CustomTooltip.propTypes = {
-  title: PropTypes.oneOfType([PropTypes.string, PropTypes.node]).isRequired,
-  dangerouslySetInnerHTML: PropTypes.bool,
-  icon: PropTypes.node,
-  overlayStyle: PropTypes.object,
-  tooltipProps: PropTypes.object,
 };
 
 export default CustomTooltip;

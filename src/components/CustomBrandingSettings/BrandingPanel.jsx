@@ -16,7 +16,6 @@
  */
 
 import { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import {
   Form,
   Input,
@@ -229,10 +228,6 @@ const BrandingPanel = ({ onConfigUpdate }) => {
       </Form>
     </Card>
   );
-};
-
-BrandingPanel.propTypes = {
-  onConfigUpdate: PropTypes.func,
 };
 
 export default BrandingPanel;

@@ -1,5 +1,4 @@
 import { Button, Space, Table, Tag } from 'antd';
-import PropTypes from 'prop-types';
 import { useState } from 'react';
 import AddReturn from './AddReturn';
 
@@ -69,7 +68,7 @@ const TaxFormsTable = ({ dataSource, loading }) => {
         onChange={(page) => {
           setCurrentPage(page.current);
         }}
-        rowKey="taxFormCode"
+        rowKey="taxFormName"
         scroll={{ x: 'max-content' }}
         expandable={{
           expandedRowRender: (record) => (
@@ -109,20 +108,6 @@ const TaxFormsTable = ({ dataSource, loading }) => {
       )}
     </>
   );
-};
-
-TaxFormsTable.propTypes = {
-  dataSource: PropTypes.arrayOf(
-    PropTypes.shape({
-      description: PropTypes.string,
-      taxAuthority: PropTypes.string,
-      taxTypes: PropTypes.arrayOf(PropTypes.string),
-      purpose: PropTypes.string,
-      taxFormName: PropTypes.string,
-      recommended: PropTypes.bool,
-    })
-  ).isRequired,
-  loading: PropTypes.bool,
 };
 
 export default TaxFormsTable;

@@ -108,10 +108,9 @@ export default [
 
       // React specific customizations
       'react/jsx-no-target-blank': 'off',
-      'react/prop-types': 'warn',
+      'react/prop-types': 'off',
       'react/jsx-uses-react': 'error',
       'react/jsx-uses-vars': 'error',
-      'react/no-unused-prop-types': 'warn',
       'react/jsx-curly-spacing': ['error', { when: 'never', children: true }],
       'react/jsx-equals-spacing': ['error', 'never'],
       'react/jsx-indent': ['error', 2],

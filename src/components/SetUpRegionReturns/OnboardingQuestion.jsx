@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Typography, Radio, Space, Checkbox } from 'antd';
 import { CustomTooltip } from '../shared';
 
@@ -73,27 +72,6 @@ const OnboardingQuestion = ({
       )}
     </Space>
   );
-};
-
-OnboardingQuestion.propTypes = {
-  allowMultiSelect: PropTypes.bool.isRequired,
-  helpText: PropTypes.string,
-  question: PropTypes.string.isRequired,
-  answers: PropTypes.arrayOf(
-    PropTypes.shape({
-      answer: PropTypes.string.isRequired,
-      answerHelpText: PropTypes.string,
-      leadingQuestionAnswerId: PropTypes.number,
-      nextQuestionId: PropTypes.number,
-      taxFormCode: PropTypes.string,
-    })
-  ).isRequired,
-  onAnswerSelect: PropTypes.func.isRequired,
-  selectedAnswerIds: PropTypes.oneOfType([
-    PropTypes.number,
-    PropTypes.arrayOf(PropTypes.number),
-  ]),
-  disabled: PropTypes.bool,
 };
 
 export default OnboardingQuestion;
